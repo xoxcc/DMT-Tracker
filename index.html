@@ -259,9 +259,9 @@ const HASH = location.hash || "";
 const AUTH_TYPE = (HASH.match(/[#&]type=([a-z_]+)/) || [])[1] || "";
 const HASH_ERR = decodeURIComponent(((HASH.match(/error_description=([^&]+)/) || [])[1] || "").replace(/\+/g, " "));
 const LIVE = !!(window.supabase && CFG.supabaseUrl && CFG.supabaseAnonKey && !/YOUR-/i.test(CFG.supabaseUrl + CFG.supabaseAnonKey));
-const DEFAULT_CHANNELS = ["Call", "WhatsApp", "Facebook", "Email", "Walk-In", "Others"];
+const DEFAULT_CHANNELS = ["Call", "WhatsApp", "Facebook", "Email", "Walk-in", "Others"];
 const DEFAULT_SUBS = ["STATUS", "REQUEST", "UPDATE", "EKYC", "ERROR"];
-const DEFAULT_STATES = ["JOHOR", "KEDAH", "KELANTAN", "MELAKA", "NEGERI SEMBILAN", "PAHANG", "PERAK", "PERLIS", "PULAU PINANG", "SABAH", "SARAWAK", "SELANGOR", "TERENGGANU", "WILAYAH"];
+const DEFAULT_STATES = ["JOHOR", "KEDAH", "KELANTAN", "MALACCA", "N.SEMBILAN", "PAHANG", "PERAK", "PERLIS", "P.PINANG", "SABAH", "SARAWAK", "SELANGOR", "TERENGGANU", "WILAYAH"];
 const STATUSES = ["Open", "Follow-up", "Escalated", "Closed"];
 const DEFAULT_AUDIENCE = ["Dealer", "AD", "MD"];
 const MEMO_MAX = 10 * 1024 * 1024;
@@ -470,7 +470,7 @@ function demoApi() {
     { email: "kavitha@demo.local", name: "Kavitha", role: "staff", active: true, sort: 3 },
     { email: "mei@demo.local", name: "Mei Ling", role: "supervisor", active: true, sort: 4 }
   ];
-  const settings = { channels: DEFAULT_CHANNELS.slice(), topics: ["HIERARCHY", "CP58", "INCENTIVE", "REGISTER", "ERECHARGE"], sub_issues: DEFAULT_SUBS.slice(), states: DEFAULT_STATES.slice(), campaign_audience: DEFAULT_AUDIENCE.slice(),
+  const settings = { channels: DEFAULT_CHANNELS.slice(), topics: ["HIERARCHY", "CP58", "INCENTIVE", "REGISTER", "E-RECHARGE"], sub_issues: DEFAULT_SUBS.slice(), states: DEFAULT_STATES.slice(), campaign_audience: DEFAULT_AUDIENCE.slice(),
     templates: [{ topic: "HIERARCHY", sub: "STATUS", text: "{phone} - Check status hierarchy" }, { topic: "CP58", sub: "REQUEST", text: "{dealer} - Request CP58" },
       { topic: "INCENTIVE", sub: "", text: "Request payment incentive (3rd party) {dealer}" }, { topic: "INCENTIVE", sub: "STATUS", text: "Dealer reported outstanding incentive payment for {month}" },
       { topic: "REGISTER", sub: "EKYC", text: "Dealer reported eKYC timeout error during IC image capture/upload" }, { topic: "ERECHARGE", sub: "", text: "{phone} - Check status top-up" },
@@ -492,7 +492,7 @@ function demoApi() {
   for (let i = 20; i >= 0; i--) {
     const n = 2 + Math.floor(rnd() * 6);
     for (let j = 0; j < n; j++) {
-      const ch = pick(["Email", "Email", "Call", "WhatsApp", "WhatsApp", "Facebook", "Walk-In"]); const st = pick(members); const dl = pick(dealers);
+      const ch = pick(["Email", "Email", "Call", "WhatsApp", "WhatsApp", "Facebook", "Walk-in"]); const st = pick(members); const dl = pick(dealers);
       const day = addDays(today(), -i); const d = parseD(day); d.setHours(9 + Math.floor(rnd() * 9), Math.floor(rnd() * 60));
       const contact = ch === "Email" ? "dealer" + Math.floor(rnd() * 90) + "@gmail.com" : ch === "Facebook" ? dl[1] : dl[2];
       const status = i > 2 ? pick(["Closed", "Closed", "Closed", "Follow-up"]) : pick(STATUSES);
@@ -1475,6 +1475,7 @@ const IMPORT_HEADERS = { "DATE": "date", "DEALER ID": "dealer", "FON NO": "phone
   "DATE COMPLETED": "completed", "SOURCE": "source", "REMARKS": "remarks", "CONTACT": "contact", "SENDER CONTACT": "contact", "STAFF": "staff" };
 const EMPTY_CELL = /^(select|none|nil|n\/?a|-+|done)$/i;
 // Short spellings used in the Excel tracker, mapped to the names in the app's lists.
+const STATE_ALIASES = { MELAKA: "MALACCA", "NEGERI SEMBILAN": "N.SEMBILAN", "N. SEMBILAN": "N.SEMBILAN", "PULAU PINANG": "P.PINANG", "P. PINANG": "P.PINANG", PENANG: "P.PINANG" };
 const TOPIC_ALIASES = { INCENTVE: "INCENTIVE", DEALERSHP: "DEALERSHIP", ERECHRGE: "E-RECHARGE", ERECHARGE: "E-RECHARGE", HIRARCHY: "HIERARCHY", MARKETG: "MARKETING", SUGGESTN: "SUGGESTION" };
 // Names written in the STAFF column of the Excel tracker -> login email of the member.
 const STAFF_ALIASES = { hanis: "hanis.rahim@xox.com.my", nik: "azmi.kamanordin@xox.com.my", azmi: "azmi.kamanordin@xox.com.my", fizul: "hafizul.ariffin@xox.com.my", fizol: "hafizul.ariffin@xox.com.my", reen: "zaireen.zulkifli@xox.com.my", zaireen: "zaireen.zulkifli@xox.com.my", kerol: "annuar.kahar@xox.com.my", annuar: "annuar.kahar@xox.com.my", aqib: "azarian.nazuran@xox.com.my", azarian: "azarian.nazuran@xox.com.my", daud: "daud.chuah@xox.com.my", wendy: "bcchow@xox.com.my" };
@@ -1494,7 +1495,7 @@ function cellDate(v) {
 }
 function mapSource(v) {
   const k = String(v || "").toLowerCase().replace(/[^a-z]/g, "");
-  const known = { email: "Email", emel: "Email", call: "Call", calls: "Call", phone: "Call", inbound: "Call", whatsapp: "WhatsApp", wa: "WhatsApp", whatapps: "WhatsApp", whatsap: "WhatsApp", facebook: "Facebook", fb: "Facebook", fbodg: "Facebook", walkin: "Walk-In", others: "Others", other: "Others" };
+  const known = { email: "Email", emel: "Email", call: "Call", calls: "Call", phone: "Call", inbound: "Call", whatsapp: "WhatsApp", wa: "WhatsApp", whatapps: "WhatsApp", whatsap: "WhatsApp", facebook: "Facebook", fb: "Facebook", fbodg: "Facebook", walkin: "Walk-in", others: "Others", other: "Others" };
   if (known[k]) return known[k];
   const hit = S.channels.find(c => c.toLowerCase().replace(/[^a-z]/g, "") === k);
   return hit || (v ? String(v).trim() : NOT_SET);
@@ -1521,7 +1522,7 @@ function parseSheet(ws) {
   const out = [], skipped = { noDate: 0 };
   for (let i = hd.row + 1; i < aoa.length; i++) {
     const row = aoa[i]; const g = k => k in hd.map ? row[hd.map[k]] : "";
-    const x = { dealer: cellText(g("dealer")).toUpperCase(), phone: fixPhone(cellText(g("phone"))), name: cellText(g("name")), state: cellText(g("state")).toUpperCase(), topic: (t => TOPIC_ALIASES[t] || t)(cellText(g("topic")).toUpperCase()),
+    const x = { dealer: cellText(g("dealer")).toUpperCase(), phone: fixPhone(cellText(g("phone"))), name: cellText(g("name")), state: (t => STATE_ALIASES[t] || t)(cellText(g("state")).toUpperCase()), topic: (t => TOPIC_ALIASES[t] || t)(cellText(g("topic")).toUpperCase()),
       sub: cellText(g("sub")).toUpperCase(), desc: cellText(g("desc")), caseRef: cellText(g("caseRef")).toUpperCase(), issueRef: cellText(g("issueRef")).toUpperCase(), assigned: cellText(g("assigned")), remarks: cellText(g("remarks")), contact: cellText(g("contact")) };
     if (!x.desc && !x.dealer && !x.caseRef && !x.phone) continue;              // empty template row
     const date = cellDate(g("date")); if (!date) { skipped.noDate++; continue; }
@@ -1698,7 +1699,7 @@ function renderSettings() {
       h("div", { class: "grid2" },
         listCard("Main issues", "One per line, in the order staff should see them. Renaming one doesn’t change past cases.", tp),
         listCard("Sub issues", "One per line.", sb),
-        listCard("Sources", "One per line. Call, WhatsApp, Facebook, Email and Walk-In have their own colours and contact fields.", ch),
+        listCard("Sources", "One per line. Call, WhatsApp, Facebook, Email and Walk-in have their own colours and contact fields.", ch),
         listCard("States", "One per line.", stt),
         listCard("Campaign audience", "Who a campaign can be for, one per line (e.g. Dealer, AD, MD).", aud)),
       h("div", {}, h("button", { class: "btn primary", onclick: async () => {
